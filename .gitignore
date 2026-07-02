@@ -1,0 +1,16 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# vercel
+.vercel/
+
+# editor / OS
+.DS_Store
+*.log
+
+# local scratch (root originals only — keep public/images which the site uses)
+/images/
+/index-static-backup.html
