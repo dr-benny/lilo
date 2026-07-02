@@ -37,6 +37,7 @@ export default function App() {
     (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
   )
   const [muted, setMuted] = useState(false)
+  const [isFs, setIsFs] = useState(false)
 
   function openGift() {
     if (opened) return
@@ -44,8 +45,32 @@ export default function App() {
     startMusic()
   }
 
+  function toggleFullscreen() {
+    const el = document.documentElement
+    const doc = document
+    const active = doc.fullscreenElement || doc.webkitFullscreenElement
+    if (!active) {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen || el.webkitRequestFullScreen
+      if (req) req.call(el)
+    } else {
+      const exit = doc.exitFullscreen || doc.webkitExitFullscreen
+      if (exit) exit.call(doc)
+    }
+  }
+
   // preload the YouTube player so the track is ready the moment the gift opens
   useEffect(() => { initMusic() }, [])
+
+  // keep the fullscreen button icon in sync with the actual state
+  useEffect(() => {
+    const onChange = () => setIsFs(!!(document.fullscreenElement || document.webkitFullscreenElement))
+    document.addEventListener('fullscreenchange', onChange)
+    document.addEventListener('webkitfullscreenchange', onChange)
+    return () => {
+      document.removeEventListener('fullscreenchange', onChange)
+      document.removeEventListener('webkitfullscreenchange', onChange)
+    }
+  }, [])
 
   useEffect(() => {
     const mark = () => document.body.classList.add('loaded')
@@ -165,6 +190,23 @@ export default function App() {
           <p className="credit">made with ♡</p>
         </footer>
       )}
+
+      {/* fullscreen toggle (always available — for showing the page on iPad) */}
+      <button
+        className="fs-btn"
+        onClick={toggleFullscreen}
+        aria-label={isFs ? 'Exit fullscreen' : 'Enter fullscreen'}
+      >
+        {isFs ? (
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M9 3v4a2 2 0 0 1-2 2H3M21 9h-4a2 2 0 0 1-2-2V3M15 21v-4a2 2 0 0 1 2-2h4M3 15h4a2 2 0 0 1 2 2v4" />
+          </svg>
+        ) : (
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 8V5a2 2 0 0 1 2-2h3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M21 16v3a2 2 0 0 1-2 2h-3" />
+          </svg>
+        )}
+      </button>
 
       {/* music toggle (appears once the gift is opened) */}
       {opened && !reduced && (
